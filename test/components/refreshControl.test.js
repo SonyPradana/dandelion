@@ -36,7 +36,10 @@ describe('mountRefreshControl', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.clearAllMocks();
-    mocks.refreshConfig.mockResolvedValue({ panelPosition: 'bottom-left', silenceInfoNotification: false });
+    mocks.refreshConfig.mockResolvedValue({
+      panelPosition: 'bottom-left',
+      silenceInfoNotification: false,
+    });
     mocks.initializeSkriningPage.mockResolvedValue(null);
   });
 
