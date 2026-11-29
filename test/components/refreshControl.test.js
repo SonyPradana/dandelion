@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({
   resetSkrining: vi.fn(),
   resetNotChecked: vi.fn(),
   alert: vi.fn(),
+  setConfig: vi.fn(),
+  initializeSkriningPage: vi.fn(),
+  initializeRegisterForm: vi.fn(),
 }));
 
 vi.mock('../../src/store', () => ({
@@ -14,8 +17,14 @@ vi.mock('../../src/handlers/skrining', () => ({ resetSkrining: mocks.resetSkrini
 vi.mock('../../src/handlers/skrining-form-not-checked', () => ({
   resetNotChecked: mocks.resetNotChecked,
 }));
+vi.mock('../../src/handlers/initialize-skrining-page', () => ({
+  initializeSkriningPage: mocks.initializeSkriningPage,
+}));
+vi.mock('../../src/handlers/register-form', () => ({
+  initializeRegisterForm: mocks.initializeRegisterForm,
+}));
 vi.mock('../../src/components/notification', () => ({
-  notify: { alert: mocks.alert },
+  notify: { alert: mocks.alert, setConfig: mocks.setConfig },
 }));
 
 async function loadControl() {
@@ -27,7 +36,8 @@ describe('mountRefreshControl', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.clearAllMocks();
-    mocks.refreshConfig.mockResolvedValue({ panelPosition: 'bottom-left' });
+    mocks.refreshConfig.mockResolvedValue({ panelPosition: 'bottom-left', silenceInfoNotification: false });
+    mocks.initializeSkriningPage.mockResolvedValue(null);
   });
 
   it('mounts a small hover-reveal button on the panel', async () => {
