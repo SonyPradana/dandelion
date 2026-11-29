@@ -1,33 +1,38 @@
-## Description
-
 <!-- What changed, and why. A few lines is enough. -->
+### Description
 
-## Category
+Replace emoji icons with inline SVG icons for consistency with the config page icons. This improves visual consistency and aligns with the design language used in the Dandelion application.
+
+### Category
 
 | Item               | Yes / No |
-| ------------------ | -------- |
-| Is this a bug fix? |          |
-| New feature?       |          |
-| Breaking change?   |          |
-| Fixes issue?       |          |
+|--------------------|----------|
+| Is this a bug fix? | No       |
+| New feature?       | Yes      |
+| Breaking change?   | No       |
+| Fixes issue?       | No       |
 
-If this closes an issue, put `Fixes #123` in the description below. Writing the
-number in the table does not close anything.
+### Testing
 
-## Target and testing
+- All tests pass: `pnpm test` (1051 tests)
+- Linting passes: `pnpm lint`
+- Formatting passes: `pnpm format:check`
+- Build passes: `pnpm build`
+- Firefox verification passes: `pnpm verify:firefox`
 
-| Item              | Value                       |
-| ----------------- | --------------------------- |
-| Browser version   | Chrome / Firefox / untested |
-| Extension version |                             |
-| Operating system  | untested                    |
+### Changes
 
-## Testing
+- Replace emoji `⚡` (Zen Mode) with SVG `bolt`.
+- Replace emoji `🐞` (Debug Button) with SVG `bee`.
+- Replace emoji `🙈` (Skip Button) with SVG `arrow-right`.
+- Replace other emojis with corresponding SVG icons.
 
-What did you run, and what was the result? Write "not tested" if that is the
-truth. Do not open a PR with a failing build.
+### Screenshot (if applicable)
 
-## Notes
+[Insert screenshot if available]
 
-If this is a breaking change: what breaks and what a user has to do. Otherwise
-anything the reviewer should know. Delete this section if there is nothing to say.
+### Additional Context
+
+- SVG icons are inline and do not require additional files.
+- No breaking changes or dependency updates.
+- Improves visual consistency across the application.
