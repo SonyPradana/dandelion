@@ -136,7 +136,7 @@ describe('skrining', () => {
 
       const bee = document.getElementById('dandelion-debug-toggle');
       expect(bee).toBeTruthy();
-      expect(bee.textContent).toBe('🐞');
+      expect(bee.querySelector('svg')).toBeTruthy();
       expect(controlPanel.slots[2].contains(bee)).toBe(true);
     });
 
