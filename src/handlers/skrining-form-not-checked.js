@@ -22,6 +22,14 @@ const ROW_MARKER_CLASS = 'dandelion-row-marker';
 let profileSwitcher = null;
 let monitorGeneration = 0;
 
+/** Clears handler-owned UI state so a refresh can rebuild it. */
+export function resetNotChecked() {
+  if (profileSwitcher) {
+    profileSwitcher.close();
+    profileSwitcher = null;
+  }
+}
+
 /**
  * Initializes the Not-Checked handler and starts the page state monitor.
  */

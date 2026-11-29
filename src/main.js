@@ -9,19 +9,9 @@ import { init as quotaInit, isFeatureEnabled, isLimitReached } from './quota/quo
 import { controlPanel } from './components/controlPanel.js';
 import { notify } from './components/notification';
 import { initializeShareToken, isShareTokenUrl } from './handlers/shareToken.js';
-import { refreshButton } from './components/refreshButton.js';
+import { mountRefreshControl } from './components/refreshControl.js';
 
 store.init(browser);
-
-/** Apply a stored panel position, falling back to the default when it is invalid. */
-function applyPanelPosition(position) {
-  try {
-    controlPanel.setPosition(position || 'top-right');
-  } catch (error) {
-    console.error('[Dandelion] Invalid panel position:', error);
-    controlPanel.setPosition('top-right');
-  }
-}
 
 /** Boot the content script after agreement, config, quota, and chain checks. */
 async function main() {
@@ -30,7 +20,7 @@ async function main() {
 
   const config = await store.getFullConfig();
   notify.setConfig(config);
-  applyPanelPosition(config.panelPosition);
+  controlPanel.applyConfigPosition(config.panelPosition);
 
   await quotaInit();
 
@@ -47,45 +37,21 @@ async function main() {
 
   if ((await isDailyLimitReached()) || (await isLimitReached())) return;
 
-  mountRefreshButton();
+  mountRefreshControl(() => initialize({ mode: 'refresh' }));
   initialize();
 }
 
 main();
 
-/** Mount the refresh control over the panel and rebuild handlers on click. */
-function mountRefreshButton() {
-  controlPanel.init();
-  const btn = refreshButton();
-  controlPanel.panel.appendChild(btn);
-  controlPanel.applyPosition();
-
-  let refreshing = false;
-  btn.addEventListener('click', async () => {
-    if (refreshing) return;
-    refreshing = true;
-    try {
-      const config = await store.refreshConfig();
-      applyPanelPosition(config.panelPosition);
-      controlPanel.clear();
-      document
-        .querySelectorAll('.dandelion-debug-marker, .dandelion-row-marker')
-        .forEach((el) => el.remove());
-      await initialize({ refresh: true });
-    } finally {
-      refreshing = false;
-    }
-  });
-}
-
 /** Route the current page to the matching skrining or register-form initializer. */
-async function initialize({ refresh = false } = {}) {
+async function initialize({ mode = 'boot' } = {}) {
+  const isRefresh = mode === 'refresh';
   const currentURL = window.location.href;
   const config = await store.getActiveConfig();
 
-  const flashData = refresh ? {} : await getFlashDataIfEnabled();
+  const flashData = isRefresh ? {} : await getFlashDataIfEnabled();
 
-  if (await initializeSkriningPage(flashData || {}, { autoAssist: !refresh, force: refresh })) {
+  if (await initializeSkriningPage(flashData || {}, { autoAssist: !isRefresh, mode })) {
     return;
   }
 

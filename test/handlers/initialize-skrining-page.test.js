@@ -177,7 +177,7 @@ describe('initializeSkriningPage', () => {
     const { initializeSkriningPage } = await loadRouter();
 
     await initializeSkriningPage();
-    const second = await initializeSkriningPage({}, { autoAssist: false, force: true });
+    const second = await initializeSkriningPage({}, { autoAssist: false, mode: 'refresh' });
 
     expect(second).toBe('form-skrining');
     expect(mocks.initializeSkriningForm).toHaveBeenCalledTimes(2);

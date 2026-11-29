@@ -34,15 +34,15 @@ function removeRegisterFormButton() {
  * Returns the matched page, or `null` when the URL matches none.
  *
  * @param {Object} [flashData]
- * @param {{ autoAssist?: boolean }} [options]
+ * @param {{ autoAssist?: boolean, mode?: 'boot'|'refresh' }} [options]
  * @returns {Promise<'not-checked'|'form-skrining'|'skrining'|'already'|null>}
  */
 export async function initializeSkriningPage(
   flashData = {},
-  { autoAssist = true, force = false } = {},
+  { autoAssist = true, mode = 'boot' } = {},
 ) {
   const initialUrl = window.location.href;
-  if (!force && initializedUrl === initialUrl) {
+  if (mode !== 'refresh' && initializedUrl === initialUrl) {
     if (flashData?._source === REGISTER_FORM_SOURCE) await clearFlashData();
     return 'already';
   }

@@ -89,8 +89,7 @@ describe('controlPanel', () => {
     controlPanel.mount(trigger, 4);
     const debug = document.createElement('button');
     controlPanel.mount(debug, 2);
-    const overlay = document.createElement('button');
-    controlPanel.panel.appendChild(overlay);
+    const overlay = controlPanel.mountOverlay(document.createElement('button'));
 
     controlPanel.clear();
 
@@ -134,14 +133,11 @@ describe('controlPanel', () => {
     expect(panel.style.left).toBe('0.75rem');
   });
 
-  it('applyPosition should place the refresh button on the outer corner', () => {
+  it('applyPosition should place the overlay on the outer corner', () => {
     controlPanel.setPosition('top-right');
     controlPanel.init();
-    const refresh = document.createElement('button');
-    refresh.id = 'dandelion-refresh-handler';
-    controlPanel.panel.appendChild(refresh);
+    const refresh = controlPanel.mountOverlay(document.createElement('button'));
 
-    controlPanel.applyPosition();
     expect(refresh.style.top).toBe('-6px');
     expect(refresh.style.right).toBe('-6px');
     expect(refresh.style.bottom).toBe('');
@@ -152,6 +148,22 @@ describe('controlPanel', () => {
     expect(refresh.style.right).toBe('');
     expect(refresh.style.bottom).toBe('-6px');
     expect(refresh.style.left).toBe('-6px');
+  });
+
+  it('applyConfigPosition should clamp an invalid stored position', () => {
+    controlPanel.init();
+    controlPanel.setPosition('bottom-right');
+
+    controlPanel.applyConfigPosition('center');
+
+    expect(controlPanel.position).toBe('top-right');
+  });
+
+  it('applyConfigPosition should keep a valid stored position', () => {
+    controlPanel.init();
+    controlPanel.applyConfigPosition('bottom-left');
+
+    expect(controlPanel.position).toBe('bottom-left');
   });
 
   it('setPosition should throw for invalid position', () => {

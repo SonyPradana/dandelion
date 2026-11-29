@@ -17,6 +17,12 @@ const MANUAL_TRIGGER_ID = 'dandelion-skrining-manual';
 const DEBUG_MARKER_CLASS = 'dandelion-debug-marker';
 let teardownListeners = null;
 
+/** Detaches the document listeners and observer left by a previous skrining page. */
+export function resetSkrining() {
+  teardownListeners?.();
+  teardownListeners = null;
+}
+
 export async function initializeSkrining(skriningConfig = {}, store = globalStore) {
   const fullConfig = await store.getFullConfig();
   const profileKey = fullConfig.activeProfile;
@@ -202,7 +208,7 @@ export async function initializeSkrining(skriningConfig = {}, store = globalStor
     }
   }
 
-  teardownListeners?.();
+  resetSkrining();
 
   const onClick = (event) => {
     if (!event.target) return;
