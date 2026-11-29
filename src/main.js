@@ -13,6 +13,16 @@ import { refreshButton } from './components/refreshButton.js';
 
 store.init(browser);
 
+/** Apply a stored panel position, falling back to the default when it is invalid. */
+function applyPanelPosition(position) {
+  try {
+    controlPanel.setPosition(position || 'top-right');
+  } catch (error) {
+    console.error('[Dandelion] Invalid panel position:', error);
+    controlPanel.setPosition('top-right');
+  }
+}
+
 /** Boot the content script after agreement, config, quota, and chain checks. */
 async function main() {
   const agreed = await store.getAgreement();
@@ -20,7 +30,7 @@ async function main() {
 
   const config = await store.getFullConfig();
   notify.setConfig(config);
-  controlPanel.setPosition(config.panelPosition || 'top-right');
+  applyPanelPosition(config.panelPosition);
 
   await quotaInit();
 
@@ -56,7 +66,7 @@ function mountRefreshButton() {
     refreshing = true;
     try {
       const config = await store.refreshConfig();
-      controlPanel.setPosition(config.panelPosition || 'top-right');
+      applyPanelPosition(config.panelPosition);
       controlPanel.clear();
       document
         .querySelectorAll('.dandelion-debug-marker, .dandelion-row-marker')
