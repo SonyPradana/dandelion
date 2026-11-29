@@ -1,4 +1,5 @@
 <!-- What changed, and why. A few lines is enough. -->
+
 ### Description
 
 Replace emoji icons with inline SVG icons for consistency with the config page icons. This improves visual consistency and aligns with the design language used in the Dandelion application.
@@ -6,7 +7,7 @@ Replace emoji icons with inline SVG icons for consistency with the config page i
 ### Category
 
 | Item               | Yes / No |
-|--------------------|----------|
+| ------------------ | -------- |
 | Is this a bug fix? | No       |
 | New feature?       | Yes      |
 | Breaking change?   | No       |
