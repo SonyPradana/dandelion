@@ -1,39 +1,33 @@
+## Description
+
 <!-- What changed, and why. A few lines is enough. -->
 
-### Description
-
-Replace emoji icons with inline SVG icons for consistency with the config page icons. This improves visual consistency and aligns with the design language used in the Dandelion application.
-
-### Category
+## Category
 
 | Item               | Yes / No |
 | ------------------ | -------- |
-| Is this a bug fix? | No       |
-| New feature?       | Yes      |
-| Breaking change?   | No       |
-| Fixes issue?       | No       |
+| Is this a bug fix? |          |
+| New feature?       |          |
+| Breaking change?   |          |
+| Fixes issue?       |          |
 
-### Testing
+If this closes an issue, put `Fixes #123` in the description below. Writing the
+number in the table does not close anything.
 
-- All tests pass: `pnpm test` (1051 tests)
-- Linting passes: `pnpm lint`
-- Formatting passes: `pnpm format:check`
-- Build passes: `pnpm build`
-- Firefox verification passes: `pnpm verify:firefox`
+## Target and testing
 
-### Changes
+| Item              | Value                       |
+| ----------------- | --------------------------- |
+| Browser version   | Chrome / Firefox / untested |
+| Extension version |                             |
+| Operating system  | untested                    |
 
-- Replace emoji `⚡` (Zen Mode) with SVG `bolt`.
-- Replace emoji `🐞` (Debug Button) with SVG `bee`.
-- Replace emoji `🙈` (Skip Button) with SVG `arrow-right`.
-- Replace other emojis with corresponding SVG icons.
+## Testing
 
-### Screenshot (if applicable)
+What did you run, and what was the result? Write "not tested" if that is the
+truth. Do not open a PR with a failing build.
 
-[Insert screenshot if available]
+## Notes
 
-### Additional Context
-
-- SVG icons are inline and do not require additional files.
-- No breaking changes or dependency updates.
-- Improves visual consistency across the application.
+If this is a breaking change: what breaks and what a user has to do. Otherwise
+anything the reviewer should know. Delete this section if there is nothing to say.
