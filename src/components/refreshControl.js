@@ -74,6 +74,7 @@ export function mountRefreshControl(onReroute) {
     refreshing = true;
     try {
       const config = await store.refreshConfig();
+      notify.setConfig(config);
       controlPanel.applyConfigPosition(config.panelPosition);
       controlPanel.clear();
       resetSkrining();

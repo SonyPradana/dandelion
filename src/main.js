@@ -60,6 +60,6 @@ async function initialize({ mode = 'boot' } = {}) {
     currentURL.includes(config.registerForm.url) &&
     isFeatureEnabled('registerForm')
   ) {
-    initializeRegisterForm(config.registerForm);
+    await initializeRegisterForm(config.registerForm);
   }
 }

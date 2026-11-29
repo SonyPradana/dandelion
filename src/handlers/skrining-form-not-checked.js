@@ -24,6 +24,7 @@ let monitorGeneration = 0;
 
 /** Clears handler-owned UI state so a refresh can rebuild it. */
 export function resetNotChecked() {
+  monitorGeneration += 1;
   if (profileSwitcher) {
     profileSwitcher.close();
     profileSwitcher = null;
