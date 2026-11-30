@@ -217,7 +217,7 @@ export async function initializeSkrining(skriningConfig = {}, store = globalStor
     }
 
     // Manual trigger: fill once then stay off
-    if (event.target.id === MANUAL_TRIGGER_ID) {
+    if (event.target.closest(`#${MANUAL_TRIGGER_ID}`)) {
       runManualTrigger();
     }
   });
