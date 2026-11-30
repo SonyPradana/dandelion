@@ -30,7 +30,7 @@ export function button(id) {
 
   const tombol = document.createElement('button');
   tombol.id = id;
-  tombol.setAttribute('aria-label', 'Trigger automation');
+  tombol.setAttribute('aria-label', 'Jalankan tugas');
   tombol.textContent = '';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('width', '16');
