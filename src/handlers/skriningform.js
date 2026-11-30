@@ -42,6 +42,7 @@ export async function initializeSkriningForm(
   let fillCancelled = false;
 
   const tombol = button('dandelion-auto-fill');
+  tombol.setAttribute('aria-label', 'Isi form otomatis');
   const fullConfig = await store.getFullConfig();
   const { trigger: profileTrigger, dropdown: profileDropdown } = createProfileSwitcher({
     profiles: fullConfig.profiles,

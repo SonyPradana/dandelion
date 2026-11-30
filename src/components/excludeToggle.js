@@ -101,6 +101,7 @@ export function createExcludeToggle(identifier, { initialExcluded, onToggle } = 
   if (initialExcluded !== undefined) {
     updateToggleState(toggleEl, initialExcluded);
   } else {
+    toggleEl.setAttribute('aria-label', 'Exclude this question');
     toggleEl.replaceChildren(createIcon(PENDING_ICON));
   }
 

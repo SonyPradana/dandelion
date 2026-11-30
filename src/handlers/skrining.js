@@ -314,6 +314,7 @@ export async function initializeSkrining(skriningConfig = {}, store = globalStor
 
   const manualTrigger = button(MANUAL_TRIGGER_ID);
   if (manualTrigger) {
+    manualTrigger.setAttribute('aria-label', 'Jalankan skrining manual');
     controlPanel.mount(manualTrigger, 1);
   }
 
