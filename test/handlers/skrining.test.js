@@ -172,8 +172,12 @@ describe('skrining', () => {
       expect(marker8.querySelector('.dandelion-pin-toggle').classList.contains('active')).toBe(
         true,
       );
-      expect(marker9.querySelector('.dandelion-exclude-toggle').textContent).toBe('❌');
-      expect(marker8.querySelector('.dandelion-exclude-toggle').textContent).toBe('➕');
+      expect(marker9.querySelector('.dandelion-exclude-toggle').getAttribute('aria-label')).toBe(
+        'Include this question',
+      );
+      expect(marker8.querySelector('.dandelion-exclude-toggle').getAttribute('aria-label')).toBe(
+        'Exclude this question',
+      );
     });
 
     it('should pin the currently selected radio when toggled', async () => {
@@ -342,7 +346,9 @@ describe('skrining', () => {
       store.updateProfile.mockRejectedValueOnce(new Error('write failed'));
 
       excludeToggle(8).click();
-      await vi.waitFor(() => expect(excludeToggle(8).textContent).toBe('⚠️'));
+      await vi.waitFor(() =>
+        expect(excludeToggle(8).getAttribute('aria-label')).toBe('Error toggling exclude state'),
+      );
 
       click('dandelion-skrining-manual');
 
@@ -376,7 +382,8 @@ describe('skrining', () => {
 
       const btn = document.getElementById('dandelion-profile-toggle');
       expect(btn).toBeTruthy();
-      expect(btn.textContent).toBe('Satu⌄');
+      expect(btn.textContent).toBe('Satu');
+      expect(btn.querySelector('svg')).toBeTruthy();
       expect(btn.parentElement).toBe(controlPanel.slots[4]);
     });
 

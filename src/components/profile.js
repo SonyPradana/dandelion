@@ -147,13 +147,23 @@ export function createProfileSwitcher(options = {}) {
   `;
 
   const chevron = document.createElement('span');
-  chevron.textContent = '⌄';
+  const chevronSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chevronSvg.setAttribute('width', '12');
+  chevronSvg.setAttribute('height', '12');
+  chevronSvg.setAttribute('viewBox', '0 0 24 24');
+  chevronSvg.setAttribute('fill', 'none');
+  chevronSvg.setAttribute('stroke', 'currentColor');
+  chevronSvg.setAttribute('stroke-width', '2');
+  chevronSvg.setAttribute('stroke-linecap', 'round');
+  chevronSvg.setAttribute('stroke-linejoin', 'round');
+  const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  chevronPath.setAttribute('d', 'm6 9 6 6 6-6');
+  chevronSvg.appendChild(chevronPath);
+  chevron.appendChild(chevronSvg);
   chevron.setAttribute('aria-hidden', 'true');
   chevron.style.cssText = `
     display: inline-flex;
     align-items: center;
-    line-height: 1;
-    transform: translateY(-4px);
   `;
 
   const trigger = document.createElement('button');

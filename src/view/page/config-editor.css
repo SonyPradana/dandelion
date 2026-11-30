@@ -140,6 +140,11 @@ body {
   background: #f3f4f6;
 }
 
+.ce-btn .inline-icon {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
 .ce-btn.primary {
   background: linear-gradient(135deg, #4f46e5, #7c3aed);
   border-color: transparent;

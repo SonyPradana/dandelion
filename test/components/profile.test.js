@@ -129,7 +129,8 @@ describe('createProfileSwitcher', () => {
     });
 
     expect(trigger.id).toBe('dandelion-profile-toggle');
-    expect(trigger.textContent).toBe('One⌄');
+    expect(trigger.textContent).toBe('One');
+    expect(trigger.querySelector('svg')).toBeTruthy();
     expect(trigger.getAttribute('aria-label')).toBe('Ganti Profil: One');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(dropdown.id).toBe('dandelion-profile-switcher');

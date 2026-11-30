@@ -204,6 +204,14 @@ body {
   color: #4f46e5;
 }
 
+.inline-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-right: 0.25rem;
+}
+
 .tab-label {
   display: none;
   overflow: hidden;
