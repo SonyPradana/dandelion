@@ -9,6 +9,7 @@ import { init as quotaInit, isFeatureEnabled, isLimitReached } from './quota/quo
 import { controlPanel } from './components/controlPanel.js';
 import { notify } from './components/notification';
 import { initializeShareToken, isShareTokenUrl } from './handlers/shareToken.js';
+import { mountRefreshControl } from './components/refreshControl.js';
 
 store.init(browser);
 
@@ -19,7 +20,7 @@ async function main() {
 
   const config = await store.getFullConfig();
   notify.setConfig(config);
-  controlPanel.setPosition(config.panelPosition || 'top-right');
+  controlPanel.applyConfigPosition(config.panelPosition);
 
   await quotaInit();
 
@@ -36,25 +37,29 @@ async function main() {
 
   if ((await isDailyLimitReached()) || (await isLimitReached())) return;
 
+  mountRefreshControl(() => initialize({ mode: 'refresh' }));
   initialize();
 }
 
 main();
 
 /** Route the current page to the matching skrining or register-form initializer. */
-async function initialize() {
+async function initialize({ mode = 'boot' } = {}) {
+  const isRefresh = mode === 'refresh';
   const currentURL = window.location.href;
   const config = await store.getActiveConfig();
 
-  const flashData = await getFlashDataIfEnabled();
+  const flashData = isRefresh ? {} : await getFlashDataIfEnabled();
 
-  if (await initializeSkriningPage(flashData || {})) return;
+  if (await initializeSkriningPage(flashData || {}, { autoAssist: !isRefresh, mode })) {
+    return;
+  }
 
   if (
     config.registerForm?.url &&
     currentURL.includes(config.registerForm.url) &&
     isFeatureEnabled('registerForm')
   ) {
-    initializeRegisterForm(config.registerForm);
+    await initializeRegisterForm(config.registerForm);
   }
 }

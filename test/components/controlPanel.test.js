@@ -80,6 +80,25 @@ describe('controlPanel', () => {
     expect(slot1.children.length).toBe(2);
   });
 
+  it('clear should empty slots but keep slot 4 and overlays', () => {
+    controlPanel.setPosition('top-right');
+    controlPanel.init();
+
+    const trigger = document.createElement('button');
+    trigger.id = 'dandelion-profile-toggle';
+    controlPanel.mount(trigger, 4);
+    const debug = document.createElement('button');
+    controlPanel.mount(debug, 2);
+    const overlay = controlPanel.mountOverlay(document.createElement('button'));
+
+    controlPanel.clear();
+
+    expect(controlPanel.slots[2].children.length).toBe(0);
+    expect(controlPanel.slots[4].children.length).toBe(0);
+    expect(controlPanel.slots[1].contains(controlPanel.slots[4])).toBe(true);
+    expect(controlPanel.panel.contains(overlay)).toBe(true);
+  });
+
   it('remove should detach element from slot', () => {
     controlPanel.init();
     const el = document.createElement('div');
@@ -112,6 +131,39 @@ describe('controlPanel', () => {
     const panel = document.getElementById('dandelion-control-panel');
     expect(panel.style.bottom).toBe('0.75rem');
     expect(panel.style.left).toBe('0.75rem');
+  });
+
+  it('applyPosition should place the overlay on the outer corner', () => {
+    controlPanel.setPosition('top-right');
+    controlPanel.init();
+    const refresh = controlPanel.mountOverlay(document.createElement('button'));
+
+    expect(refresh.style.top).toBe('-6px');
+    expect(refresh.style.right).toBe('-6px');
+    expect(refresh.style.bottom).toBe('');
+    expect(refresh.style.left).toBe('');
+
+    controlPanel.setPosition('bottom-left');
+    expect(refresh.style.top).toBe('');
+    expect(refresh.style.right).toBe('');
+    expect(refresh.style.bottom).toBe('-6px');
+    expect(refresh.style.left).toBe('-6px');
+  });
+
+  it('applyConfigPosition should clamp an invalid stored position', () => {
+    controlPanel.init();
+    controlPanel.setPosition('bottom-right');
+
+    controlPanel.applyConfigPosition('center');
+
+    expect(controlPanel.position).toBe('top-right');
+  });
+
+  it('applyConfigPosition should keep a valid stored position', () => {
+    controlPanel.init();
+    controlPanel.applyConfigPosition('bottom-left');
+
+    expect(controlPanel.position).toBe('bottom-left');
   });
 
   it('setPosition should throw for invalid position', () => {

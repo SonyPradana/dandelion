@@ -11,6 +11,8 @@ const POSITIONS = {
     slot4Side: 'right',
     slot4Vertical: 'top',
     slot2Dir: 'row-reverse',
+    refreshSide: 'right',
+    refreshVertical: 'top',
   },
   'bottom-right': {
     panelPos: 'bottom: 0.75rem; right: 0.75rem;',
@@ -21,6 +23,8 @@ const POSITIONS = {
     slot4Side: 'right',
     slot4Vertical: 'bottom',
     slot2Dir: 'row-reverse',
+    refreshSide: 'right',
+    refreshVertical: 'bottom',
   },
   'top-left': {
     panelPos: 'top: 0.75rem; left: 0.75rem;',
@@ -31,6 +35,8 @@ const POSITIONS = {
     slot4Side: 'left',
     slot4Vertical: 'top',
     slot2Dir: 'row',
+    refreshSide: 'left',
+    refreshVertical: 'top',
   },
   'bottom-left': {
     panelPos: 'bottom: 0.75rem; left: 0.75rem;',
@@ -41,12 +47,15 @@ const POSITIONS = {
     slot4Side: 'left',
     slot4Vertical: 'bottom',
     slot2Dir: 'row',
+    refreshSide: 'left',
+    refreshVertical: 'bottom',
   },
 };
 
 class ControlPanel {
   panel = null;
   slots = {};
+  overlay = null;
   position = 'top-right';
 
   constructor({ position = 'top-right' } = {}) {
@@ -74,9 +83,21 @@ class ControlPanel {
     }
   }
 
+  /**
+   * Applies a stored position, falling back to the default when it is invalid.
+   * @param {string|undefined} position
+   */
+  applyConfigPosition(position) {
+    try {
+      this.setPosition(position || 'top-right');
+    } catch (error) {
+      console.error('[Dandelion] Invalid panel position:', error);
+      this.setPosition('top-right');
+    }
+  }
+
   applyPosition() {
     const cfg = this.posConfig;
-
     this.panel.style.top = cfg.panelPos.includes('top') ? '0.75rem' : '';
     this.panel.style.bottom = cfg.panelPos.includes('bottom') ? '0.75rem' : '';
     this.panel.style.left = cfg.panelPos.includes('left') ? '0.75rem' : '';
@@ -103,6 +124,14 @@ class ControlPanel {
       this.slots[4].style.right = cfg.slot4Side === 'right' ? `calc(100% + ${PANEL_GAP}px)` : '';
       this.slots[4].style.left = cfg.slot4Side === 'left' ? `calc(100% + ${PANEL_GAP}px)` : '';
       this.slots[4].style.flexDirection = cfg.slot4Vertical === 'top' ? 'column' : 'column-reverse';
+    }
+
+    const refresh = this.overlay;
+    if (refresh) {
+      refresh.style.top = cfg.refreshVertical === 'top' ? '-6px' : '';
+      refresh.style.bottom = cfg.refreshVertical === 'bottom' ? '-6px' : '';
+      refresh.style.right = cfg.refreshSide === 'right' ? '-6px' : '';
+      refresh.style.left = cfg.refreshSide === 'left' ? '-6px' : '';
     }
 
     const zeroRow = document.getElementById('dandelion-zero-row');
@@ -217,6 +246,20 @@ class ControlPanel {
     this.slots[id] = slot;
   }
 
+  /**
+   * Mounts a control on the panel edge. `applyPosition` keeps it on the outer
+   * corner, and `clear` leaves it alone.
+   * @param {HTMLElement} element
+   * @returns {HTMLElement}
+   */
+  mountOverlay(element) {
+    this.init();
+    this.overlay = element;
+    this.panel.appendChild(element);
+    this.applyPosition();
+    return element;
+  }
+
   mount(element, slotId) {
     this.init();
     const slot = this.slots[slotId];
@@ -240,6 +283,14 @@ class ControlPanel {
 
       if (slotId === 1 || slotId === 4) this.alignSlot4();
     }
+  }
+
+  /** Empties the handler slots while keeping the panel, slot 4, and overlays. */
+  clear() {
+    if (!this.panel) return;
+    this.slots[4]?.replaceChildren();
+    [1, 2, 3].forEach((id) => this.slots[id]?.replaceChildren());
+    if (this.slots[1] && this.slots[4]) this.slots[1].appendChild(this.slots[4]);
   }
 
   remove(elementOrId) {
