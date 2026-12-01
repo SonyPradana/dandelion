@@ -107,7 +107,8 @@ describe('skriningform', () => {
       const dropdown = document.getElementById('dandelion-profile-switcher');
 
       expect(btn).toBeTruthy();
-      expect(btn.textContent).toBe('Default Profile⌄');
+      expect(btn.textContent).toBe('Default Profile');
+      expect(btn.querySelector('svg')).toBeTruthy();
       expect(dropdown).toBeTruthy();
       const slot4 = document.getElementById('dandelion-control-panel-slot-4');
       expect(slot4.contains(btn)).toBe(true);

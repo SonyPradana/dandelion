@@ -167,6 +167,57 @@
       >
         <path d="M20 6 9 17l-5-5" />
       </symbol>
+      <symbol
+        id="icon-triangle-exclamation-point"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+        <path d="M12 9v4" />
+        <path d="M12 17h.01" />
+      </symbol>
+      <symbol
+        id="icon-rotate-cw"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </symbol>
+      <symbol
+        id="icon-download"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 15V3" />
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="m7 10 5 5 5-5" />
+      </symbol>
+      <symbol
+        id="icon-upload"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3v12" />
+        <path d="m17 8-5-5-5 5" />
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      </symbol>
     </svg>
 
     <div id="config-container">
@@ -569,7 +620,13 @@
                   </div>
                 </div>
                 <div class="warning-box">
-                  <strong>⚠️ Perhatian!</strong><br />
+                  <strong>
+                    <svg class="inline-icon" aria-hidden="true">
+                      <use href="#icon-triangle-exclamation-point" />
+                    </svg>
+                    Perhatian!
+                  </strong>
+                  <br />
                   Harap baca isi form dengan lengkap dan cermat sebelum Anda mengirim/men-submit
                   tombol. Fitur Asisten Zen Mode hanyalah alat bantu dan tidak menggantikan
                   kewajiban pengguna untuk memeriksa kelengkapan data.
@@ -581,7 +638,7 @@
               <div class="pane-header">
                 <svg class="pane-icon" aria-hidden="true"><use href="#icon-chart-column" /></svg>
                 Produktivitas<button id="refresh-prod" class="pane-header-btn" title="Refresh">
-                  ↻
+                  <svg class="inline-icon" aria-hidden="true"><use href="#icon-rotate-cw" /></svg>
                 </button>
               </div>
               <div
@@ -635,14 +692,23 @@
                 </h3>
 
                 <div class="action-group">
-                  <a href="#" id="export-link" class="action-btn">📥 Ekspor Konfigurasi</a>
-                  <a href="#" id="import-link" class="action-btn">📤 Impor Konfigurasi</a>
+                  <a href="#" id="export-link" class="action-btn">
+                    <svg class="inline-icon" aria-hidden="true"><use href="#icon-download" /></svg>
+                    Ekspor Konfigurasi
+                  </a>
+                  <a href="#" id="import-link" class="action-btn">
+                    <svg class="inline-icon" aria-hidden="true"><use href="#icon-upload" /></svg>
+                    Impor Konfigurasi
+                  </a>
                 </div>
 
                 <div class="action-group" style="margin-top: 1rem">
-                  <a href="#" id="open-config-editor" class="action-btn"
-                    >📝 Edit Konfigurasi (JSON)</a
-                  >
+                  <a href="#" id="open-config-editor" class="action-btn">
+                    <svg class="inline-icon" aria-hidden="true">
+                      <use href="#icon-notebook-pen" />
+                    </svg>
+                    Edit Konfigurasi (JSON)
+                  </a>
                 </div>
 
                 <input type="file" id="import-file-input" style="display: none" accept=".json" />
