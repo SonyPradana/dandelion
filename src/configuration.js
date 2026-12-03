@@ -151,7 +151,7 @@ export function migrateConfig(raw) {
     }
 
     return {
-      activeProfile: raw.activeProfile ?? DEFAULT_CONFIG.activeProfile,
+      activeProfile: resolveActiveProfile(raw.activeProfile, profiles),
       panelPosition: DEFAULT_CONFIG.panelPosition,
       silenceInfoNotification: DEFAULT_CONFIG.silenceInfoNotification,
       profiles,
@@ -162,6 +162,17 @@ export function migrateConfig(raw) {
 }
 
 /**
+ * Keeps activeProfile pointing at a profile that exists.
+ * @param {string|undefined} activeProfile
+ * @param {Object} profiles
+ * @returns {string}
+ */
+function resolveActiveProfile(activeProfile, profiles) {
+  if (activeProfile && Object.hasOwn(profiles, activeProfile)) return activeProfile;
+  return Object.keys(profiles)[0] ?? DEFAULT_CONFIG.activeProfile;
+}
+
+/**
  * Deep merges a new-format config with DEFAULT_CONFIG defaults.
  * Ensures all expected fields exist even if missing from stored config.
  * @param {object} raw
@@ -169,7 +180,10 @@ export function migrateConfig(raw) {
  */
 function applyConfigDefaults(raw) {
   const rawProfiles = raw.profiles || {};
-  const allKeys = new Set([...Object.keys(DEFAULT_CONFIG.profiles), ...Object.keys(rawProfiles)]);
+  const savedKeys = Object.keys(rawProfiles);
+  // Only seed the default profiles when nothing is stored. Once a config
+  // exists, its profile list is authoritative so deleted profiles stay deleted.
+  const allKeys = savedKeys.length > 0 ? savedKeys : Object.keys(DEFAULT_CONFIG.profiles);
   const profiles = {};
 
   for (const key of allKeys) {
@@ -187,7 +201,7 @@ function applyConfigDefaults(raw) {
   }
 
   return {
-    activeProfile: raw.activeProfile ?? DEFAULT_CONFIG.activeProfile,
+    activeProfile: resolveActiveProfile(raw.activeProfile, profiles),
     panelPosition: raw.panelPosition ?? DEFAULT_CONFIG.panelPosition,
     silenceInfoNotification: raw.silenceInfoNotification ?? DEFAULT_CONFIG.silenceInfoNotification,
     profiles,
