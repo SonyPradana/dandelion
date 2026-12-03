@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.2] - 2026-12-03
+
+### Added
+
+- Registration form skips fields whose value already matches, starting with the residence address, so matching data no longer triggers a refetch (#162).
+- Click-triggered profile switcher: the active profile name and chevron open the profile menu from the floating panel (#163).
+- Manual refresh control on the panel corner reloads handlers and the panel position without reloading the page (#164).
+
+### Fixed
+
+- Keep deleted profiles deleted from the popup, config page, and JSON editor (#166).
+
 ## [1.9.1] - 2026-11-13
 
 ### Fixed
