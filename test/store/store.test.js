@@ -58,7 +58,10 @@ describe('config', () => {
     await store.setConfig({ activeProfile: 'profile1' });
     await store.getFullConfig();
     const backendB = new MemoryBackend();
-    await backendB.storage.local.set({ activeProfile: 'profile9' });
+    await backendB.storage.local.set({
+      activeProfile: 'profile9',
+      profiles: { profile9: { name: 'Sembilan' } },
+    });
     store.init(backendB);
     const config = await store.getFullConfig();
     expect(config.activeProfile).toBe('profile9');
@@ -78,6 +81,17 @@ describe('config', () => {
 
     const reloaded = await store.getFullConfig();
     expect(reloaded.panelPosition).toBe('bottom-left');
+  });
+
+  it('refreshConfig should not resurrect a deleted default profile', async () => {
+    const config = await store.getFullConfig();
+    delete config.profiles.profile2;
+    await store.setConfig(config);
+
+    const reloaded = await store.refreshConfig();
+
+    expect(Object.keys(reloaded.profiles)).toEqual(['profile1']);
+    expect(reloaded.profiles.profile2).toBeUndefined();
   });
 
   it('getFullConfig should return the newly set config without re-reading storage', async () => {
