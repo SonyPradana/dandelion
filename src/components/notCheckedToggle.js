@@ -3,12 +3,41 @@ import { isInNotCheckedList, toggleNotCheckedItem } from '../utils/notChecked.js
 const TOGGLE_CLASS = 'dandelion-not-checked-toggle';
 
 /**
+ * Builds a 12px Lucide icon that inherits the toggle colour.
+ * @param {string} content - Inner SVG markup.
+ * @returns {SVGElement}
+ */
+function createIcon(content) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '12');
+  svg.setAttribute('height', '12');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.verticalAlign = 'middle';
+  const doc = new DOMParser().parseFromString(
+    `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`,
+    'image/svg+xml',
+  );
+  svg.append(...doc.documentElement.children);
+  return svg;
+}
+
+const REMOVE_ICON = '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>';
+
+const ADD_ICON = '<path d="M5 12h14"/><path d="M12 5v14"/>';
+
+/**
  * Updates the visual representation of the toggle.
  * @param {HTMLElement} toggleElement - The element to update.
  * @param {boolean} isActive - Whether the item is currently in the list.
  */
 function updateToggleState(toggleElement, isActive) {
-  toggleElement.textContent = isActive ? '❌' : '➕';
+  toggleElement.replaceChildren(createIcon(isActive ? REMOVE_ICON : ADD_ICON));
 }
 
 /**

@@ -1,3 +1,37 @@
+/**
+ * Builds a Lucide icon that inherits the button colour.
+ * @param {string} content - Inner SVG markup.
+ * @param {number} [size] - Square size in pixels.
+ * @returns {SVGElement}
+ */
+function createIcon(content, size = 14) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const doc = new DOMParser().parseFromString(
+    `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`,
+    'image/svg+xml',
+  );
+  svg.append(...doc.documentElement.children);
+  return svg;
+}
+
+const EDIT_ICON =
+  '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>';
+
+const DUPLICATE_ICON =
+  '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>';
+
+const DELETE_ICON =
+  '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>';
+
 export class ProfileManager {
   constructor(containerId, profiles, activeProfile, callbacks) {
     this.container = document.getElementById(containerId);
@@ -149,17 +183,17 @@ export class ProfileManager {
 
       const editBtn = document.createElement('button');
       editBtn.className = 'pm-btn-edit';
-      editBtn.textContent = '✏️';
+      editBtn.replaceChildren(createIcon(EDIT_ICON));
       editBtn.title = 'Ubah nama';
 
       const duplicateBtn = document.createElement('button');
       duplicateBtn.className = 'pm-btn-duplicate';
-      duplicateBtn.textContent = '📋';
+      duplicateBtn.replaceChildren(createIcon(DUPLICATE_ICON));
       duplicateBtn.title = 'Duplikat profile';
 
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'pm-btn-delete';
-      deleteBtn.textContent = '🗑️';
+      deleteBtn.replaceChildren(createIcon(DELETE_ICON));
       deleteBtn.title = 'Hapus profile';
 
       card.addEventListener('click', (e) => {

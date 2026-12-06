@@ -5,6 +5,35 @@ import { createBasePanel, createPanelButton } from './notification/base';
 const STATUS_PANEL_ID = 'dandelion-status-panel';
 
 /**
+ * Builds a 12px Lucide icon that inherits the panel colour.
+ * @param {string} content - Inner SVG markup.
+ * @returns {SVGElement}
+ */
+function createIcon(content) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '12');
+  svg.setAttribute('height', '12');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.verticalAlign = 'middle';
+  const doc = new DOMParser().parseFromString(
+    `<svg xmlns="http://www.w3.org/2000/svg">${content}</svg>`,
+    'image/svg+xml',
+  );
+  svg.append(...doc.documentElement.children);
+  return svg;
+}
+
+const CLOCK_ICON = '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';
+
+const CHECK_CIRCLE_ICON = '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>';
+
+/**
  * Creates or updates the status panel.
  * @param {number} done - Number of items completed or remaining.
  * @param {number} total - Total items.
@@ -22,8 +51,10 @@ export function updateStatusPanel(done, total, status, options = {}) {
   panel.style.pointerEvents = onDelete ? 'auto' : 'none';
 
   let statusText = status;
+  let statusIcon = null;
   if (typeof status === 'boolean') {
-    statusText = status ? '⏳ Sedang diproses...' : '✅ Selesai';
+    statusText = status ? 'Sedang diproses...' : 'Selesai';
+    statusIcon = status ? CLOCK_ICON : CHECK_CIRCLE_ICON;
   }
 
   const titleText = title || 'Status Tugas';
@@ -43,6 +74,7 @@ export function updateStatusPanel(done, total, status, options = {}) {
   const statusDiv = document.createElement('div');
   statusDiv.style.cssText = 'font-size: 0.6rem; opacity: 0.7; font-style: italic;';
   statusDiv.textContent = statusText;
+  if (statusIcon) statusDiv.prepend(createIcon(statusIcon));
 
   contentArea.append(setHeader(titleText, titleColor), progressDiv, statusDiv);
 
@@ -75,7 +107,22 @@ export function removeStatusPanel(delay = 0) {
   if (delay > 0) {
     panel.replaceChildren(
       html`<div style="font-weight: bold; color: #00ff00; padding: 5px 0;">Selesai</div>`,
-      html`<div style="font-size: 0.6rem;">Seluruh tugas telah diproses ✓</div>`,
+      html`<div style="font-size: 0.6rem; display: flex; align-items: center; gap: 0.25rem;">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+        Seluruh tugas telah diproses
+      </div>`,
     );
     setTimeout(() => {
       const p = document.getElementById(STATUS_PANEL_ID);

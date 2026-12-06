@@ -30,7 +30,22 @@ export function button(id) {
 
   const tombol = document.createElement('button');
   tombol.id = id;
-  tombol.textContent = '🙈';
+  tombol.setAttribute('aria-label', 'Jalankan tugas');
+  tombol.textContent = '';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  const path1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path1.setAttribute('d', 'm5 12h14');
+  const path2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path2.setAttribute('d', 'm12 5l7 7-7 7');
+  svg.appendChild(path1);
+  svg.appendChild(path2);
+  tombol.appendChild(svg);
   tombol.style.cssText = `
       padding: 0.75rem 1.25rem;
       background: rgb(253, 255, 153);

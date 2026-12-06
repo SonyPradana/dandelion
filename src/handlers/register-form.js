@@ -64,6 +64,7 @@ let cancelActiveRun = null;
 export async function initializeRegisterForm(registerFormConfig = {}) {
   const monkeyBtn = button('dandelion-register-form-btn');
   if (!monkeyBtn) return;
+  monkeyBtn.setAttribute('aria-label', 'Isi form registrasi');
 
   monkeyBtn.addEventListener('click', async () => {
     if (isRegisterFormRunning) {

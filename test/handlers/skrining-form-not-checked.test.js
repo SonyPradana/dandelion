@@ -110,7 +110,8 @@ describe('skrining-form-not-checked', () => {
       const dropdown = document.getElementById('dandelion-profile-switcher');
 
       expect(trigger).toBeTruthy();
-      expect(trigger.textContent).toBe('Default Profile⌄');
+      expect(trigger.textContent).toBe('Default Profile');
+      expect(trigger.querySelector('svg')).toBeTruthy();
       expect(trigger.parentElement).toBe(controlPanel.slots[4]);
       expect(dropdown).toBeTruthy();
       expect(controlPanel.slots[4].contains(dropdown)).toBe(true);

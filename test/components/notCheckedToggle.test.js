@@ -3,6 +3,12 @@ import { store } from '../../src/store';
 import { MemoryBackend } from '../__support__/memory-backend';
 import { createNotCheckedToggle } from '../../src/components/notCheckedToggle';
 
+const PLUS = 'M5 12h14';
+const CROSS = 'm15 9-6 6';
+
+/** @param {HTMLElement} el @param {string} d */
+const hasIcon = (el, d) => el.querySelector('svg')?.innerHTML.includes(d) === true;
+
 async function setupConfig(notCheckedList = '') {
   await store.storageSetMany({
     activeProfile: 'profile1',
@@ -32,7 +38,7 @@ describe('notCheckedToggle', () => {
     await setupConfig('');
     const el = createNotCheckedToggle('row1');
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('➕');
+      expect(hasIcon(el, PLUS)).toBe(true);
     });
   });
 
@@ -40,7 +46,7 @@ describe('notCheckedToggle', () => {
     await setupConfig('row1;row2');
     const el = createNotCheckedToggle('row1');
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('❌');
+      expect(hasIcon(el, CROSS)).toBe(true);
     });
   });
 
@@ -48,11 +54,11 @@ describe('notCheckedToggle', () => {
     await setupConfig('');
     const el = createNotCheckedToggle('row1');
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('➕');
+      expect(hasIcon(el, PLUS)).toBe(true);
     });
     el.click();
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('❌');
+      expect(hasIcon(el, CROSS)).toBe(true);
     });
   });
 
@@ -60,11 +66,11 @@ describe('notCheckedToggle', () => {
     await setupConfig('row1');
     const el = createNotCheckedToggle('row1');
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('❌');
+      expect(hasIcon(el, CROSS)).toBe(true);
     });
     el.click();
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('➕');
+      expect(hasIcon(el, PLUS)).toBe(true);
     });
   });
 

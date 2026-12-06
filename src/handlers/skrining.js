@@ -226,7 +226,7 @@ export async function initializeSkrining(skriningConfig = {}, store = globalStor
     }
 
     // Manual trigger: fill once then stay off
-    if (event.target.id === MANUAL_TRIGGER_ID) {
+    if (event.target.closest && event.target.closest(`#${MANUAL_TRIGGER_ID}`)) {
       runManualTrigger();
     }
   };
@@ -331,6 +331,7 @@ export async function initializeSkrining(skriningConfig = {}, store = globalStor
 
   const manualTrigger = button(MANUAL_TRIGGER_ID);
   if (manualTrigger) {
+    manualTrigger.setAttribute('aria-label', 'Jalankan skrining manual');
     controlPanel.mount(manualTrigger, 1);
   }
 

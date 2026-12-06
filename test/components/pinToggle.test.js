@@ -85,7 +85,7 @@ describe('pinToggle', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     el.click();
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('⚠️');
+      expect(el.getAttribute('aria-label')).toBe('Error toggling pin state');
     });
     spy.mockRestore();
   });

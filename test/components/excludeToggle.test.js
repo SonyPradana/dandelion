@@ -28,19 +28,19 @@ describe('excludeToggle', () => {
 
   it('should show excluded state when initialExcluded=true', () => {
     const el = createExcludeToggle('f1', { initialExcluded: true });
-    expect(el.textContent).toBe('❌');
+    expect(el.querySelector('svg')).toBeTruthy();
     expect(el.getAttribute('aria-label')).toBe('Include this question');
   });
 
   it('should show included state when initialExcluded=false', () => {
     const el = createExcludeToggle('f1', { initialExcluded: false });
-    expect(el.textContent).toBe('➕');
+    expect(el.querySelector('svg')).toBeTruthy();
     expect(el.getAttribute('aria-label')).toBe('Exclude this question');
   });
 
   it('should show unknown state when initialExcluded not set', () => {
     const el = createExcludeToggle('f1');
-    expect(el.textContent).toBe('⋯');
+    expect(el.querySelector('svg')).toBeTruthy();
   });
 
   it('should call onToggle on click', async () => {
@@ -55,7 +55,7 @@ describe('excludeToggle', () => {
     const el = createExcludeToggle('f1', { initialExcluded: false, onToggle });
     el.click();
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('❌');
+      expect(el.getAttribute('aria-label')).toBe('Include this question');
     });
   });
 
@@ -83,7 +83,7 @@ describe('excludeToggle', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     el.click();
     await vi.waitFor(() => {
-      expect(el.textContent).toBe('⚠️');
+      expect(el.getAttribute('aria-label')).toBe('Error toggling exclude state');
     });
     spy.mockRestore();
   });
