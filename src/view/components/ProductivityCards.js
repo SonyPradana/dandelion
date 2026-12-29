@@ -96,7 +96,7 @@ function createIcon(categoryId) {
   </svg>`.firstElementChild;
 }
 
-function buildBars({ title, series, maxHeight, variant }) {
+function buildBars({ title, series, maxHeight, variant, showDates = true }) {
   const values = series.map((day) => Number(day.value) || 0);
   const peak = Math.max(1, ...values);
   const label = `${title}, ${series.length} hari terakhir: ${values
@@ -126,7 +126,9 @@ function buildBars({ title, series, maxHeight, variant }) {
             style: { height: `${height}px` },
           }),
         ),
-        h('span', { className: 'prod-card-bar-date' }, String(day.date).slice(8, 10)),
+        showDates
+          ? h('span', { className: 'prod-card-bar-date' }, String(day.date).slice(8, 10))
+          : null,
       ),
     );
   });
@@ -208,6 +210,12 @@ export function TotalCard({ series }) {
         `${deltaText(delta)} dari kemarin`,
       ),
     ),
-    buildBars({ title: 'Total hari ini', series, maxHeight: 64, variant: 'total' }),
+    buildBars({
+      title: 'Total hari ini',
+      series,
+      maxHeight: 64,
+      variant: 'total',
+      showDates: false,
+    }),
   );
 }

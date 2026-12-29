@@ -1,3 +1,4 @@
+/* oxlint-disable new-cap */
 import { describe, it, expect } from 'vitest';
 import {
   buildSeries,
@@ -193,6 +194,7 @@ describe('TotalCard', () => {
       '▲ 10 dari kemarin',
     );
     expect(card.querySelectorAll('.prod-card-bar')).toHaveLength(5);
+    expect(card.querySelectorAll('.prod-card-bar-date')).toHaveLength(0);
     expect([...card.querySelectorAll('.prod-card-bar')].map((bar) => bar.style.height)).toEqual([
       '37px',
       '59px',
