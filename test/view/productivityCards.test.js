@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { buildSeries, deltaOf } from '../../src/view/components/ProductivityCards.js';
+import {
+  buildSeries,
+  deltaOf,
+  CategoryCard,
+  TotalCard,
+} from '../../src/view/components/ProductivityCards.js';
+
+function day(date, value) {
+  return { date, value };
+}
 
 describe('buildSeries', () => {
   it('builds a contiguous 5-day window ending today from local dates', () => {
@@ -75,5 +84,142 @@ describe('deltaOf', () => {
   it('treats a missing previous day as zero', () => {
     expect(deltaOf([{ value: 5 }])).toEqual({ diff: 5, direction: 'up' });
     expect(deltaOf([])).toEqual({ diff: 0, direction: 'flat' });
+  });
+});
+
+const SAMPLE_SERIES = [
+  day('2026-12-25', 20),
+  day('2026-12-26', 32),
+  day('2026-12-27', 18),
+  day('2026-12-28', 25),
+  day('2026-12-29', 35),
+];
+
+describe('CategoryCard', () => {
+  it('renders five dated bars, values, delta, and an accessible label', () => {
+    const card = CategoryCard({
+      id: 'radio',
+      title: 'Radio',
+      series: SAMPLE_SERIES,
+      allTime: 330,
+    });
+
+    expect(card.tagName).toBe('ARTICLE');
+    expect(card.dataset.category).toBe('radio');
+    expect(card.querySelector('h4').textContent).toBe('Radio');
+    expect(card.querySelector('.prod-card-value').textContent).toBe('35');
+    expect(card.querySelector('.prod-card-alltime').textContent).toBe('total 330');
+    expect(card.querySelector('.prod-card-delta-pill').textContent).toBe('▲ 10');
+    expect(
+      card.querySelector('.prod-card-delta-pill').classList.contains('prod-card-delta-up'),
+    ).toBe(true);
+
+    const bars = card.querySelectorAll('.prod-card-bar');
+    expect(bars).toHaveLength(5);
+    expect([...card.querySelectorAll('.prod-card-bar-date')].map((el) => el.textContent)).toEqual([
+      '25',
+      '26',
+      '27',
+      '28',
+      '29',
+    ]);
+    expect([...bars].map((bar) => bar.style.height)).toEqual([
+      '30px',
+      '48px',
+      '27px',
+      '37px',
+      '52px',
+    ]);
+    expect(bars[4].classList.contains('is-today')).toBe(true);
+    expect(bars[0].classList.contains('is-today')).toBe(false);
+
+    const chart = card.querySelector('.prod-card-bars');
+    expect(chart.getAttribute('role')).toBe('img');
+    expect(chart.getAttribute('aria-label')).toBe('Radio, 5 hari terakhir: 20, 32, 18, 25, 35');
+
+    const icon = card.querySelector('svg');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('path').getAttribute('d')).toContain('M4 9h16v11H4z');
+  });
+
+  it('shows downward and flat deltas with direction markers', () => {
+    const down = CategoryCard({
+      id: 'formZen',
+      title: 'Zen',
+      series: [day('2026-12-27', 10), day('2026-12-28', 35), day('2026-12-29', 25)],
+      allTime: 100,
+    });
+    const downPill = down.querySelector('.prod-card-delta-pill');
+    expect(downPill.textContent).toBe('▼ 10');
+    expect(downPill.classList.contains('prod-card-delta-down')).toBe(true);
+
+    const flat = CategoryCard({
+      id: 'registerForm',
+      title: 'Register',
+      series: [day('2026-12-28', 5), day('2026-12-29', 5)],
+      allTime: 0,
+    });
+    const flatPill = flat.querySelector('.prod-card-delta-pill');
+    expect(flatPill.textContent).toBe('= 0');
+    expect(flatPill.classList.contains('prod-card-delta-flat')).toBe(true);
+  });
+
+  it('renders zero values with the minimum bar height and no division error', () => {
+    const card = CategoryCard({
+      id: 'dropdown',
+      title: 'Dropdown',
+      series: SAMPLE_SERIES.map((item) => day(item.date, 0)),
+      allTime: 0,
+    });
+
+    const bars = [...card.querySelectorAll('.prod-card-bar')];
+    expect(bars.map((bar) => bar.style.height)).toEqual(['4px', '4px', '4px', '4px', '4px']);
+    expect(card.querySelector('.prod-card-value').textContent).toBe('0');
+    expect(card.querySelector('.prod-card-delta-pill').textContent).toBe('= 0');
+    expect(card.querySelector('.prod-card-bars').getAttribute('aria-label')).toBe(
+      'Dropdown, 5 hari terakhir: 0, 0, 0, 0, 0',
+    );
+  });
+});
+
+describe('TotalCard', () => {
+  it('renders total points, comparison text, and five bars', () => {
+    const card = TotalCard({ series: SAMPLE_SERIES });
+
+    expect(card.querySelector('h4').textContent).toBe('Total hari ini');
+    expect(card.querySelector('.prod-card-total-number').textContent).toBe('35');
+    expect(card.querySelector('.prod-card-total-unit').textContent).toBe('poin');
+    expect(card.querySelector('.prod-card-total .prod-card-delta').textContent).toBe(
+      '▲ 10 dari kemarin',
+    );
+    expect(card.querySelectorAll('.prod-card-bar')).toHaveLength(5);
+    expect([...card.querySelectorAll('.prod-card-bar')].map((bar) => bar.style.height)).toEqual([
+      '37px',
+      '59px',
+      '33px',
+      '46px',
+      '64px',
+    ]);
+    expect(card.querySelector('.prod-card-bars').getAttribute('aria-label')).toBe(
+      'Total hari ini, 5 hari terakhir: 20, 32, 18, 25, 35',
+    );
+  });
+
+  it('renders zeros without division errors', () => {
+    const card = TotalCard({
+      series: SAMPLE_SERIES.map((item) => day(item.date, 0)),
+    });
+
+    expect(card.querySelector('.prod-card-total-number').textContent).toBe('0');
+    expect(card.querySelector('.prod-card-total .prod-card-delta').textContent).toBe(
+      '= 0 dari kemarin',
+    );
+    expect([...card.querySelectorAll('.prod-card-bar')].map((bar) => bar.style.height)).toEqual([
+      '4px',
+      '4px',
+      '4px',
+      '4px',
+      '4px',
+    ]);
   });
 });

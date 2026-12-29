@@ -1,3 +1,27 @@
+import { h, html } from '../../utils/dom.js';
+
+export const PRODUCTIVITY_CATEGORIES = [
+  { id: 'radio', title: 'Radio' },
+  { id: 'freetext', title: 'Teks' },
+  { id: 'dropdown', title: 'Dropdown' },
+  { id: 'formNotChecked', title: 'Tidak Periksa' },
+  { id: 'formZen', title: 'Zen' },
+  { id: 'registerForm', title: 'Register' },
+];
+
+const CATEGORY_ICON_PATHS = {
+  radio: 'M4 9h16v11H4zM6 9l11-5M8 14.5h.01M13 13h4M13 16h4',
+  freetext: 'M5 5h14M12 5v14M9 19h6',
+  dropdown: 'M4 6h16v12H4zM9 11l3 3 3-3',
+  formNotChecked: 'M6 6l12 12M18 6L6 18',
+  formZen: 'M5 19c0-9 6-14 14-14 0 9-5 14-14 14zM5 19l8-8',
+  registerForm: 'M6 4h12v16H6zM9 9h6M9 13h6',
+};
+
+const CATEGORY_TITLES = Object.fromEntries(
+  PRODUCTIVITY_CATEGORIES.map((category) => [category.id, category.title]),
+);
+
 function formatLocalDate(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -48,4 +72,142 @@ export function deltaOf(series) {
   if (diff > 0) return { diff, direction: 'up' };
   if (diff < 0) return { diff, direction: 'down' };
   return { diff: 0, direction: 'flat' };
+}
+
+function deltaText({ diff, direction }) {
+  if (direction === 'up') return `▲ ${diff.toLocaleString()}`;
+  if (direction === 'down') return `▼ ${Math.abs(diff).toLocaleString()}`;
+  return '= 0';
+}
+
+function createIcon(categoryId) {
+  const iconPath = CATEGORY_ICON_PATHS[categoryId] || CATEGORY_ICON_PATHS.registerForm;
+  return html`<svg
+    class="prod-card-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="${iconPath}" />
+  </svg>`.firstElementChild;
+}
+
+function buildBars({ title, series, maxHeight, variant }) {
+  const values = series.map((day) => Number(day.value) || 0);
+  const peak = Math.max(1, ...values);
+  const label = `${title}, ${series.length} hari terakhir: ${values
+    .map((value) => value.toLocaleString())
+    .join(', ')}`;
+
+  const chart = h('div', {
+    className: `prod-card-bars prod-card-bars-${variant}`,
+    role: 'img',
+    'aria-label': label,
+  });
+
+  series.forEach((day, index) => {
+    const value = values[index];
+    const height = Math.max(4, Math.round((value / peak) * maxHeight));
+    const isToday = index === series.length - 1;
+
+    chart.append(
+      h(
+        'div',
+        { className: 'prod-card-bar-col' },
+        h(
+          'div',
+          { className: 'prod-card-bar-plot' },
+          h('div', {
+            className: `prod-card-bar${isToday ? ' is-today' : ''}`,
+            style: { height: `${height}px` },
+          }),
+        ),
+        h('span', { className: 'prod-card-bar-date' }, String(day.date).slice(8, 10)),
+      ),
+    );
+  });
+
+  return chart;
+}
+
+/**
+ * @param {{ id: string, title: string, series: { date: string, value: number }[], allTime: number }} props
+ * @returns {HTMLElement}
+ */
+export function CategoryCard({ id, title, series, allTime }) {
+  const displayTitle = title || CATEGORY_TITLES[id] || id;
+  const latest = series.length > 0 ? Number(series[series.length - 1]?.value) || 0 : 0;
+  const delta = deltaOf(series);
+  const total = Number(allTime) || 0;
+
+  return h(
+    'article',
+    {
+      className: 'prod-card prod-card-category',
+      dataset: { category: id },
+    },
+    h(
+      'div',
+      { className: 'prod-card-top' },
+      h(
+        'div',
+        { className: 'prod-card-title-wrap' },
+        createIcon(id),
+        h('h4', { className: 'prod-card-title' }, displayTitle),
+      ),
+      h(
+        'span',
+        {
+          className: `prod-card-delta prod-card-delta-pill prod-card-delta-${delta.direction}`,
+        },
+        deltaText(delta),
+      ),
+    ),
+    h(
+      'div',
+      { className: 'prod-card-body' },
+      h(
+        'div',
+        { className: 'prod-card-figures' },
+        h('div', { className: 'prod-card-value' }, latest.toLocaleString()),
+        h('div', { className: 'prod-card-alltime' }, `total ${total.toLocaleString()}`),
+      ),
+      buildBars({ title: displayTitle, series, maxHeight: 52, variant: 'category' }),
+    ),
+  );
+}
+
+/**
+ * @param {{ series: { date: string, value: number }[] }} props
+ * @returns {HTMLElement}
+ */
+export function TotalCard({ series }) {
+  const latest = series.length > 0 ? Number(series[series.length - 1]?.value) || 0 : 0;
+  const delta = deltaOf(series);
+
+  return h(
+    'section',
+    { className: 'prod-card prod-card-total' },
+    h(
+      'div',
+      { className: 'prod-card-total-main' },
+      h('h4', { className: 'prod-card-total-label' }, 'Total hari ini'),
+      h(
+        'div',
+        { className: 'prod-card-total-value' },
+        h('span', { className: 'prod-card-total-number' }, latest.toLocaleString()),
+        h('span', { className: 'prod-card-total-unit' }, 'poin'),
+      ),
+      h(
+        'div',
+        { className: `prod-card-delta prod-card-delta-${delta.direction}` },
+        `${deltaText(delta)} dari kemarin`,
+      ),
+    ),
+    buildBars({ title: 'Total hari ini', series, maxHeight: 64, variant: 'total' }),
+  );
 }
