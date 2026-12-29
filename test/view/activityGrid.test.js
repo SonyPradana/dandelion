@@ -173,6 +173,22 @@ describe('buildGrid', () => {
     expect(grid.cells.at(-1).date).toBe('2026-12-29');
     expect(grid.months).toEqual(['', '']);
   });
+
+  it('returns an empty grid for an invalid date instead of looping forever', () => {
+    const grid = buildGrid({}, new Date('nope'));
+
+    expect(grid.cells).toEqual([]);
+    expect(grid.months).toEqual([]);
+    expect(grid.total).toBe(0);
+    expect(grid.activeDays).toBe(0);
+  });
+
+  it('caps an extreme week count at 520 weeks', () => {
+    const grid = buildGrid({}, new Date(2026, 11, 29), 1e9);
+
+    expect(grid.cells).toHaveLength(3635);
+    expect(grid.cells.at(-1).date).toBe('2026-12-29');
+  });
 });
 
 describe('ActivityGrid', () => {

@@ -85,6 +85,7 @@ function buildMonths(mondayDates) {
 export function buildGrid(history, now, weeks = 52) {
   const source = now instanceof Date ? now : new Date(now);
   const today = new Date(source.getFullYear(), source.getMonth(), source.getDate());
+  if (Number.isNaN(today.getTime())) return { cells: [], months: [], total: 0, activeDays: 0 };
   const todayDay = today.getDay();
   const mondayOffset = todayDay === 0 ? -6 : 1 - todayDay;
   const currentMonday = new Date(
@@ -92,7 +93,8 @@ export function buildGrid(history, now, weeks = 52) {
     today.getMonth(),
     today.getDate() + mondayOffset,
   );
-  const weekCount = Number.isInteger(weeks) && weeks > 0 ? weeks : 52;
+  // shortcut: week count capped at 520, raise it if a longer range is ever needed
+  const weekCount = Math.min(Number.isInteger(weeks) && weeks > 0 ? weeks : 52, 520);
   const start = new Date(
     currentMonday.getFullYear(),
     currentMonday.getMonth(),
