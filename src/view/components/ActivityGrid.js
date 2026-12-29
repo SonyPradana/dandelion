@@ -155,13 +155,15 @@ export function ActivityGrid({ history, now = new Date() } = {}) {
       ),
       h(
         'div',
-        { className: 'activity-grid', role: 'img', 'aria-label': summary },
-        ...grid.cells.map((cell) =>
-          h('div', {
+        { className: 'activity-grid', role: 'group', 'aria-label': summary },
+        ...grid.cells.map((cell) => {
+          const label = `${formatDisplayDate(cell.date)}: ${cell.points.toLocaleString()} poin`;
+          return h('div', {
             className: `activity-cell activity-l${cell.level}`,
-            title: `${formatDisplayDate(cell.date)}: ${cell.points.toLocaleString()} poin`,
-          }),
-        ),
+            title: label,
+            'aria-label': label,
+          });
+        }),
       ),
     ),
   );

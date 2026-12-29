@@ -210,13 +210,14 @@ describe('ActivityGrid', () => {
     expect(scroller).not.toBeNull();
 
     const grid = panel.querySelector('.activity-grid');
-    expect(grid.getAttribute('role')).toBe('img');
+    expect(grid.getAttribute('role')).toBe('group');
     expect(grid.getAttribute('aria-label')).toBe(summary);
 
     const cells = grid.querySelectorAll('.activity-cell');
     expect(cells).toHaveLength(359);
     expect(cells[cells.length - 1].classList.contains('activity-l3')).toBe(true);
     expect(cells[cells.length - 1].getAttribute('title')).toBe('29 Des 2026: 480 poin');
+    expect(cells[cells.length - 1].getAttribute('aria-label')).toBe('29 Des 2026: 480 poin');
     expect(cells[cells.length - 2].classList.contains('activity-l4')).toBe(true);
     expect(cells[cells.length - 2].getAttribute('title')).toBe(
       `28 Des 2026: ${(1234).toLocaleString()} poin`,
