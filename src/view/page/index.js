@@ -7,8 +7,13 @@ import { KeywordList } from '../components/KeywordList.js';
 import { KeyValueList } from '../components/KeyValueList.js';
 import { ProfileManager } from '../components/ProfileManager.js';
 import {
+  PRODUCTIVITY_CATEGORIES,
+  CategoryCard,
+  TotalCard,
+  buildSeries,
+} from '../components/ProductivityCards.js';
+import {
   getTodaySummary,
-  getYesterdaySummary,
   getRange,
   getMonthTotal,
   getWeekTotal,
@@ -644,45 +649,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // --- Produktifitas Tab Logic ---
-  function rd(current, prev) {
-    const pv = document.createElement('span');
-    pv.className = 'pv';
-    if (prev === null || prev === undefined) {
-      pv.textContent = String(current);
-      return pv;
-    }
-    if (prev === 0 && current === 0) {
-      pv.className = 'pv zero';
-      pv.textContent = '0';
-      return pv;
-    }
-    const d = current - prev;
-    if (d === 0) {
-      pv.textContent = String(current);
-      return pv;
-    }
-    pv.textContent = String(current);
-    const pd = document.createElement('span');
-    if (d > 0) {
-      pd.className = 'pd pos';
-      pd.textContent = `(+${d})`;
-    } else {
-      pd.className = 'pd neg';
-      pd.textContent = `(${d})`;
-    }
-    const frag = document.createDocumentFragment();
-    frag.appendChild(pv);
-    frag.appendChild(document.createTextNode(' '));
-    frag.appendChild(pd);
-    return frag;
-  }
-
-  function prodRow(label, value, overallLabel) {
-    const valueSpan = h('span', { className: 'value' }, value);
-    if (overallLabel !== undefined) {
-      valueSpan.append(h('span', { className: 'po' }, `/ ${overallLabel}`));
-    }
-    return h('div', { className: 'prod-row' }, h('span', { className: 'label' }, label), valueSpan);
+  function prodRow(label, value) {
+    return h(
+      'div',
+      { className: 'prod-row' },
+      h('span', { className: 'label' }, label),
+      h('span', { className: 'value' }, value),
+    );
   }
 
   async function renderProduktifitas() {
@@ -691,16 +664,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     container.replaceChildren();
 
-    const [today, yesterday, overall, history] = await Promise.all([
+    const [today, overall, history] = await Promise.all([
       getTodaySummary(),
-      getYesterdaySummary(),
       getOverallBreakdown(),
       getFullHistory(),
     ]);
 
     const periodLabel = TARGET_MODE === 'weekly' ? 'Minggu' : 'Bulan';
     const periodTotal = TARGET_MODE === 'weekly' ? await getWeekTotal() : await getMonthTotal();
-    const prev = yesterday ? yesterday.counts : null;
 
     const dataDays = Object.values(history).filter((d) => d.dayTotal > 0).length;
     let chartDays = 7;
@@ -720,90 +691,65 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const maxVal = Math.max(1, ...rangeData.map((d) => (d ? d.dayTotal : 0)));
 
-    const leftCol = h('div', { className: 'prod-col' });
-    const rightCol = h('div', { className: 'prod-col' });
+    const todaySection = h(
+      'section',
+      { className: 'prod-today' },
+      h('div', { className: 'prod-col-header' }, 'Hari Ini'),
+    );
 
-    leftCol.appendChild(html`<div class="prod-col-header">Hari Ini</div>`);
-
-    if (today) {
-      leftCol.append(
-        prodRow(
-          '📻 Radio',
-          rd(today.counts.radio, prev?.radio ?? null),
-          overall.counts.radio.toLocaleString(),
-        ),
-        prodRow(
-          '📝 Teks',
-          rd(today.counts.freetext, prev?.freetext ?? null),
-          overall.counts.freetext.toLocaleString(),
-        ),
-        prodRow(
-          '📋 Dropdown',
-          rd(today.counts.dropdown, prev?.dropdown ?? null),
-          overall.counts.dropdown.toLocaleString(),
-        ),
-        prodRow(
-          '❌ Tidak Periksa',
-          rd(today.counts.formNotChecked, prev?.formNotChecked ?? null),
-          overall.counts.formNotChecked.toLocaleString(),
-        ),
-        prodRow(
-          '🧘 Zen',
-          rd(today.counts.formZen, prev?.formZen ?? null),
-          overall.counts.formZen.toLocaleString(),
-        ),
-        prodRow(
-          '📝 Register',
-          rd(today.counts.registerForm, prev?.registerForm ?? null),
-          overall.counts.registerForm.toLocaleString(),
-        ),
-        h(
-          'div',
-          { className: 'prod-total' },
-          html`<span>Total</span>`,
-          h(
-            'span',
-            null,
-            rd(today.dayTotal, yesterday?.dayTotal ?? null),
-            h('span', { className: 'po' }, `/ ${overall.grandTotal.toLocaleString()}`),
-          ),
-        ),
-      );
-    } else {
-      const emptyRow = document.createElement('div');
-      emptyRow.className = 'prod-row';
-      emptyRow.style.color = '#999';
-      emptyRow.textContent = 'Belum ada data hari ini.';
-      leftCol.appendChild(emptyRow);
+    if (!today) {
+      todaySection.append(h('div', { className: 'prod-empty-note' }, 'Belum ada data hari ini.'));
     }
 
-    rightCol.append(html`<div class="prod-col-header">Ringkasan</div>`);
-    const barWidth = Math.min(100, Math.round((periodTotal / MONTHLY_TARGET) * 100));
-    rightCol.append(
+    todaySection.append(
+      // oxlint-disable-next-line new-cap
+      TotalCard({ series: buildSeries(history, 'dayTotal', now) }),
+      h(
+        'div',
+        { className: 'prod-grid' },
+        ...PRODUCTIVITY_CATEGORIES.map(({ id, title }) =>
+          // oxlint-disable-next-line new-cap
+          CategoryCard({
+            id,
+            title,
+            series: buildSeries(history, id, now),
+            allTime: overall.counts[id] || 0,
+          }),
+        ),
+      ),
+    );
+    container.appendChild(todaySection);
+
+    const summaryPanel = h(
+      'section',
+      { className: 'prod-panel prod-col' },
+      h('div', { className: 'prod-col-header' }, 'Ringkasan'),
       prodRow('🏆 Grand Total', overall.grandTotal.toLocaleString()),
       prodRow('📆 Hari Aktif', String(overall.activeDays)),
       prodRow('⚡ Rata-rata/hari', overall.average),
+    );
+
+    const barWidth = Math.min(100, Math.round((periodTotal / MONTHLY_TARGET) * 100));
+    const progressPanel = h(
+      'section',
+      { className: 'prod-panel prod-col' },
       h(
         'div',
-        { style: 'margin-top:12px' },
-        h(
-          'div',
-          { className: 'prod-header' },
-          `Progress ${periodLabel} Ini (target ${MONTHLY_TARGET.toLocaleString()} poin)`,
-        ),
-        h(
-          'div',
-          { className: 'prod-bar-track' },
-          h('div', {
-            className: 'prod-bar-fill',
-            style: `width:${barWidth}%`,
-          }),
-        ),
-        h(
-          'div',
-          { style: 'font-size:12px;color:#888;margin-top:4px' },
-          `${periodTotal.toLocaleString()} / ${MONTHLY_TARGET.toLocaleString()} poin`,
-        ),
+        { className: 'prod-col-header' },
+        `Progress ${periodLabel} Ini (target ${MONTHLY_TARGET.toLocaleString()} poin)`,
+      ),
+      h(
+        'div',
+        { className: 'prod-bar-track' },
+        h('div', {
+          className: 'prod-bar-fill',
+          style: `width:${barWidth}%`,
+        }),
+      ),
+      h(
+        'div',
+        { style: 'font-size:12px;color:#888;margin-top:4px' },
+        `${periodTotal.toLocaleString()} / ${MONTHLY_TARGET.toLocaleString()} poin`,
       ),
     );
 
@@ -836,7 +782,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const d = new Date(ts * 1000);
         return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
       };
-      rightCol.append(
+      progressPanel.append(
         h(
           'div',
           { style: 'margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb' },
@@ -863,7 +809,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ),
       );
     } else {
-      rightCol.append(
+      progressPanel.append(
         h(
           'div',
           { style: 'margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb' },
@@ -873,8 +819,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       );
     }
 
-    const grid = h('div', { className: 'prod-grid' }, leftCol, rightCol);
-    container.appendChild(grid);
+    const panels = h('div', { className: 'prod-panels' }, summaryPanel, progressPanel);
+    container.appendChild(panels);
 
     const chartSection = h(
       'div',

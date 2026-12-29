@@ -227,7 +227,7 @@ body {
 
 .main-wrap {
   width: 100%;
-  max-width: 720px;
+  max-width: 900px;
   padding: 2rem;
 }
 
@@ -713,16 +713,38 @@ body {
 }
 
 /* ── Produktifitas Page ── */
-.prod-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+#produktifitas-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-@media (max-width: 639px) {
-  .prod-grid {
-    grid-template-columns: 1fr;
-  }
+.prod-empty-note {
+  margin-bottom: 12px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.prod-panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.prod-panel {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 20px 24px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
 }
 
 .prod-col-header {
@@ -805,7 +827,7 @@ body {
 }
 
 .prod-chart-section {
-  margin-top: 28px;
+  margin-top: 0;
 }
 
 .prod-chart-section h3 {
