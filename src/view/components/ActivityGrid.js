@@ -1,3 +1,5 @@
+import { h } from '../../utils/dom.js';
+
 export const LEVEL_MIN = [1, 51, 400, 1000];
 
 const MONTH_LABELS = [
@@ -14,6 +16,10 @@ const MONTH_LABELS = [
   'Nov',
   'Des',
 ];
+
+const LEVEL_TITLES = ['0 poin', '1–50 poin', '51–399 poin', '400–999 poin', '≥ 1.000 poin'];
+
+const WEEKDAY_LABELS = ['Sen', '', 'Rab', '', 'Jum', '', ''];
 
 function formatLocalDate(date) {
   const year = date.getFullYear();
@@ -120,4 +126,78 @@ export function buildGrid(history, now, weeks = 52) {
     total,
     activeDays,
   };
+}
+
+function formatDisplayDate(dateKey) {
+  const [year, month, day] = dateKey.split('-');
+  return `${Number(day)} ${MONTH_LABELS[Number(month) - 1]} ${year}`;
+}
+
+/**
+ * @param {{ history: Record<string, { dayTotal?: number } | undefined> | null | undefined, now?: Date }} props
+ * @returns {HTMLElement}
+ */
+export function ActivityGrid({ history, now = new Date() } = {}) {
+  const grid = buildGrid(history, now);
+  const summary = `${grid.total.toLocaleString()} poin dalam 52 minggu, ${grid.activeDays} hari aktif`;
+  const scroller = h(
+    'div',
+    { className: 'activity-scroll' },
+    h(
+      'div',
+      { className: 'activity-track' },
+      h(
+        'div',
+        { className: 'activity-months', 'aria-hidden': 'true' },
+        ...grid.months.map((label) => h('span', { className: 'activity-month' }, label)),
+      ),
+      h(
+        'div',
+        { className: 'activity-grid', role: 'img', 'aria-label': summary },
+        ...grid.cells.map((cell) =>
+          h('div', {
+            className: `activity-cell activity-l${cell.level}`,
+            title: `${formatDisplayDate(cell.date)}: ${cell.points.toLocaleString()} poin`,
+          }),
+        ),
+      ),
+    ),
+  );
+
+  return h(
+    'section',
+    { className: 'activity-panel' },
+    h(
+      'div',
+      { className: 'activity-header' },
+      h('h3', { className: 'activity-title' }, 'Aktivitas produktivitas'),
+      h('div', { className: 'activity-summary' }, summary),
+    ),
+    h(
+      'div',
+      { className: 'activity-body' },
+      h(
+        'div',
+        { className: 'activity-weekdays', 'aria-hidden': 'true' },
+        ...WEEKDAY_LABELS.map((label) => h('span', { className: 'activity-weekday' }, label)),
+      ),
+      scroller,
+    ),
+    h(
+      'div',
+      { className: 'activity-legend' },
+      h('span', { className: 'activity-legend-label' }, 'Sedikit'),
+      h(
+        'div',
+        { className: 'activity-legend-swatches' },
+        ...LEVEL_TITLES.map((title, level) =>
+          h('span', {
+            className: `activity-swatch activity-l${level}`,
+            title,
+          }),
+        ),
+      ),
+      h('span', { className: 'activity-legend-label' }, 'Banyak'),
+    ),
+  );
 }

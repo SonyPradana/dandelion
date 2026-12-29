@@ -1,0 +1,141 @@
+.activity-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 24px;
+  color: #1f2430;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+}
+
+.activity-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.activity-title {
+  margin: 0;
+  color: #5f6673;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.activity-summary {
+  color: #5f6673;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.activity-weekdays {
+  display: grid;
+  flex: 0 0 28px;
+  grid-template-rows: repeat(7, 11px);
+  row-gap: 3px;
+  width: 28px;
+  padding-top: 17px;
+  color: #5f6673;
+  font-size: 10px;
+  line-height: 11px;
+}
+
+.activity-weekday {
+  display: block;
+  height: 11px;
+}
+
+.activity-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.activity-track {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+}
+
+.activity-months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 11px;
+  column-gap: 3px;
+  height: 13px;
+}
+
+.activity-month {
+  overflow: visible;
+  color: #5f6673;
+  font-size: 10px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.activity-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
+}
+
+.activity-cell,
+.activity-swatch {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.activity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: #5f6673;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.activity-legend-swatches {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.activity-l0 {
+  background: #ebedf0;
+}
+
+.activity-l1 {
+  background: #dcdaf7;
+}
+
+.activity-l2 {
+  background: #b9b5ee;
+}
+
+.activity-l3 {
+  background: #918bdd;
+}
+
+.activity-l4 {
+  background: #635cbf;
+}

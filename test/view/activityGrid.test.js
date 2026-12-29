@@ -1,5 +1,11 @@
+/* oxlint-disable new-cap */
 import { describe, it, expect } from 'vitest';
-import { LEVEL_MIN, levelOf, buildGrid } from '../../src/view/components/ActivityGrid.js';
+import {
+  LEVEL_MIN,
+  levelOf,
+  buildGrid,
+  ActivityGrid,
+} from '../../src/view/components/ActivityGrid.js';
 
 function localDateKey(date) {
   const year = date.getFullYear();
@@ -166,5 +172,100 @@ describe('buildGrid', () => {
     expect(grid.cells[0].date).toBe('2026-12-21');
     expect(grid.cells.at(-1).date).toBe('2026-12-29');
     expect(grid.months).toEqual(['', '']);
+  });
+});
+
+describe('ActivityGrid', () => {
+  it('renders the panel, summary, labeled cells, months, weekdays, and legend', () => {
+    const history = {
+      '2026-12-29': { dayTotal: 480 },
+      '2026-12-28': { dayTotal: 1234 },
+      '2026-12-27': { dayTotal: 51 },
+    };
+    const panel = ActivityGrid({ history, now: new Date(2026, 11, 29) });
+    const summary = `${(1765).toLocaleString()} poin dalam 52 minggu, 3 hari aktif`;
+
+    expect(panel.tagName).toBe('SECTION');
+    expect(panel.classList.contains('activity-panel')).toBe(true);
+    expect(panel.querySelector('.activity-title').textContent).toBe('Aktivitas produktivitas');
+    expect(panel.querySelector('.activity-summary').textContent).toBe(summary);
+
+    const scroller = panel.querySelector('.activity-scroll');
+    expect(scroller).not.toBeNull();
+
+    const grid = panel.querySelector('.activity-grid');
+    expect(grid.getAttribute('role')).toBe('img');
+    expect(grid.getAttribute('aria-label')).toBe(summary);
+
+    const cells = grid.querySelectorAll('.activity-cell');
+    expect(cells).toHaveLength(359);
+    expect(cells[cells.length - 1].classList.contains('activity-l3')).toBe(true);
+    expect(cells[cells.length - 1].getAttribute('title')).toBe('29 Des 2026: 480 poin');
+    expect(cells[cells.length - 2].classList.contains('activity-l4')).toBe(true);
+    expect(cells[cells.length - 2].getAttribute('title')).toBe(
+      `28 Des 2026: ${(1234).toLocaleString()} poin`,
+    );
+    expect(cells[cells.length - 3].classList.contains('activity-l2')).toBe(true);
+
+    const months = [...panel.querySelectorAll('.activity-month')];
+    expect(months).toHaveLength(52);
+    expect(months.filter((month) => month.textContent).map((month) => month.textContent)).toEqual([
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ]);
+
+    const weekdays = [...panel.querySelectorAll('.activity-weekday')];
+    expect(weekdays.map((weekday) => weekday.textContent)).toEqual([
+      'Sen',
+      '',
+      'Rab',
+      '',
+      'Jum',
+      '',
+      '',
+    ]);
+
+    expect(
+      [...panel.querySelectorAll('.activity-legend-label')].map((label) => label.textContent),
+    ).toEqual(['Sedikit', 'Banyak']);
+    const swatches = panel.querySelectorAll('.activity-swatch');
+    expect(swatches).toHaveLength(5);
+    expect([...swatches].map((swatch) => swatch.className)).toEqual([
+      'activity-swatch activity-l0',
+      'activity-swatch activity-l1',
+      'activity-swatch activity-l2',
+      'activity-swatch activity-l3',
+      'activity-swatch activity-l4',
+    ]);
+    expect([...swatches].map((swatch) => swatch.getAttribute('title'))).toEqual([
+      '0 poin',
+      '1–50 poin',
+      '51–399 poin',
+      '400–999 poin',
+      '≥ 1.000 poin',
+    ]);
+  });
+
+  it('renders an empty history with level 0 cells and zero summary', () => {
+    const panel = ActivityGrid({ history: {}, now: new Date(2026, 11, 29) });
+    const summary = '0 poin dalam 52 minggu, 0 hari aktif';
+
+    expect(panel.querySelector('.activity-summary').textContent).toBe(summary);
+    expect(panel.querySelector('.activity-grid').getAttribute('aria-label')).toBe(summary);
+
+    const cells = panel.querySelectorAll('.activity-cell');
+    expect(cells).toHaveLength(359);
+    expect([...cells].every((cell) => cell.classList.contains('activity-l0'))).toBe(true);
+    expect(cells[cells.length - 1].getAttribute('title')).toBe('29 Des 2026: 0 poin');
   });
 });

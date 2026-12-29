@@ -12,6 +12,7 @@ import {
   TotalCard,
   buildSeries,
 } from '../components/ProductivityCards.js';
+import { ActivityGrid } from '../components/ActivityGrid.js';
 import {
   getTodaySummary,
   getRange,
@@ -672,24 +673,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const periodLabel = TARGET_MODE === 'weekly' ? 'Minggu' : 'Bulan';
     const periodTotal = TARGET_MODE === 'weekly' ? await getWeekTotal() : await getMonthTotal();
-
-    const dataDays = Object.values(history).filter((d) => d.dayTotal > 0).length;
-    let chartDays = 7;
-    if (dataDays >= 30) chartDays = 30;
-    else if (dataDays >= 14) chartDays = 14;
-
     const now = new Date();
-    const from = new Date(now);
-    from.setDate(from.getDate() - (chartDays - 1));
-    const y1 = from.getFullYear();
-    const m1 = String(from.getMonth() + 1).padStart(2, '0');
-    const d1 = String(from.getDate()).padStart(2, '0');
-    const y2 = now.getFullYear();
-    const m2 = String(now.getMonth() + 1).padStart(2, '0');
-    const d2 = String(now.getDate()).padStart(2, '0');
-    const rangeData = await getRange(`${y1}-${m1}-${d1}`, `${y2}-${m2}-${d2}`);
-
-    const maxVal = Math.max(1, ...rangeData.map((d) => (d ? d.dayTotal : 0)));
 
     const todaySection = h(
       'section',
@@ -822,26 +806,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const panels = h('div', { className: 'prod-panels' }, summaryPanel, progressPanel);
     container.appendChild(panels);
 
-    const chartSection = h(
-      'div',
-      { className: 'prod-chart-section' },
-      h('h3', null, `Grafik Produktivitas ${chartDays}H Terakhir`),
-      h(
-        'div',
-        { className: 'prod-chart' },
-        ...rangeData.map((day) => {
-          const pct = day ? Math.round((day.dayTotal / maxVal) * 100) : 0;
-          const label = day ? day.date.slice(5) : '';
-          return h(
-            'div',
-            { className: 'prod-chart-bar-wrapper' },
-            h('div', { className: 'prod-chart-bar', style: `height:${Math.max(pct, 2)}%` }),
-            h('div', { className: 'prod-chart-label' }, label),
-          );
-        }),
-      ),
-    );
-    container.appendChild(chartSection);
+    // oxlint-disable-next-line new-cap
+    const activityPanel = ActivityGrid({ history, now });
+    container.appendChild(activityPanel);
+    const activityScroll = activityPanel.querySelector('.activity-scroll');
+    if (activityScroll) activityScroll.scrollLeft = activityScroll.scrollWidth;
   }
 
   document.getElementById('refresh-prod')?.addEventListener('click', renderProduktifitas);
