@@ -663,8 +663,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const container = document.getElementById('produktifitas-page-content');
     if (!container) return;
 
-    container.replaceChildren();
-
     const [today, overall, history] = await Promise.all([
       getTodaySummary(),
       getOverallBreakdown(),
@@ -702,7 +700,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         ),
       ),
     );
-    container.appendChild(todaySection);
 
     const summaryPanel = h(
       'section',
@@ -804,11 +801,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const panels = h('div', { className: 'prod-panels' }, summaryPanel, progressPanel);
-    container.appendChild(panels);
 
     // oxlint-disable-next-line new-cap
     const activityPanel = ActivityGrid({ history, now });
-    container.appendChild(activityPanel);
+    container.replaceChildren(todaySection, panels, activityPanel);
     const activityScroll = activityPanel.querySelector('.activity-scroll');
     if (activityScroll) activityScroll.scrollLeft = activityScroll.scrollWidth;
   }
