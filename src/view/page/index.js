@@ -681,7 +681,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       h('div', { className: 'prod-col-header' }, 'Hari Ini'),
     );
 
-    if (!today) {
+    if (!today || !today.dayTotal) {
       todaySection.append(h('div', { className: 'prod-empty-note' }, 'Belum ada data hari ini.'));
     }
 
