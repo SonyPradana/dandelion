@@ -127,6 +127,31 @@ describe('quota-manager', () => {
     });
   });
 
+  describe('init with a cache owned by another device', () => {
+    const otherDevicePayload = { license_id: 'other-device', total_limit: 50_000, features: [] };
+
+    beforeEach(async () => {
+      await store.setCache({ status: 'valid', payload: otherDevicePayload, jwt: 'other-device-jwt' });
+      verifyLicense.mockResolvedValue(otherDevicePayload);
+    });
+
+    it('should fall back to the free plan when sharing is not applied', async () => {
+      await init();
+      const s = getStatus();
+      expect(s.status).toBe('none');
+      expect(s.isFreePlan).toBe(true);
+    });
+
+    it('should keep the cached payload when the token was shared', async () => {
+      await store.setShareTokenApplied();
+      await init();
+      const s = getStatus();
+      expect(s.isFreePlan).toBe(false);
+      // oxlint-disable-next-line unicorn/numeric-separators-style
+      expect(s.payload.total_limit).toBe(50000);
+    });
+  });
+
   describe('init with a cache that has no JWT', () => {
     beforeEach(async () => {
       await store.setCache({ status: 'valid', payload: { total_limit: 999_999 } });

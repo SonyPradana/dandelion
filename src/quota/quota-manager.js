@@ -63,11 +63,15 @@ export async function init(store = globalStore) {
   await getOrCreateDeviceId(store);
   const shareApplied = await store.getShareTokenApplied();
 
+  // Shared tokens are intentionally not bound to the receiving device.
+  const isDeviceBound = (payload) =>
+    shareApplied || !payload.license_id || payload.license_id === _state.deviceId;
+
   const cached = await getCache(store);
   if (cached) {
     // The cache lives in attacker-writable storage, so only trust a payload the JWT proves.
     const cachedPayload = cached.payload ? await verifyLicense(cached.jwt) : null;
-    if (!cached.payload || cachedPayload) {
+    if (!cached.payload || (cachedPayload && isDeviceBound(cachedPayload))) {
       _state.status = cachedPayload ? 'valid' : 'none';
       _state.payload = cachedPayload || { ...FREE_PLAN };
       _state.isFreePlan = !cachedPayload;
@@ -115,7 +119,7 @@ export async function init(store = globalStore) {
       return;
     }
 
-    if (!shareApplied && payload.license_id && payload.license_id !== _state.deviceId) {
+    if (!isDeviceBound(payload)) {
       _state.status = 'none';
       _state.payload = { ...FREE_PLAN };
       _state.isFreePlan = true;
