@@ -131,7 +131,11 @@ describe('quota-manager', () => {
     const otherDevicePayload = { license_id: 'other-device', total_limit: 50_000, features: [] };
 
     beforeEach(async () => {
-      await store.setCache({ status: 'valid', payload: otherDevicePayload, jwt: 'other-device-jwt' });
+      await store.setCache({
+        status: 'valid',
+        payload: otherDevicePayload,
+        jwt: 'other-device-jwt',
+      });
       verifyLicense.mockResolvedValue(otherDevicePayload);
     });
 
