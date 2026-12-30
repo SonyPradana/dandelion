@@ -86,11 +86,11 @@ describe('quota-manager', () => {
   });
 
   describe('init with valid cache', () => {
+    const cachedPayload = { total_limit: 50_000, features: ['premium'] };
+
     beforeEach(async () => {
-      await store.setCache({
-        status: 'valid',
-        payload: { total_limit: 50_000, features: ['premium'] },
-      });
+      await store.setCache({ status: 'valid', payload: cachedPayload, jwt: 'valid-jwt' });
+      verifyLicense.mockResolvedValue(cachedPayload);
       await init();
     });
 
@@ -105,6 +105,39 @@ describe('quota-manager', () => {
     it('isFeatureEnabled should check cache payload', () => {
       expect(isFeatureEnabled('premium')).toBe(true);
       expect(isFeatureEnabled('nonexistent')).toBe(false);
+    });
+  });
+
+  describe('init with a forged cache payload', () => {
+    beforeEach(async () => {
+      await store.setCache({
+        status: 'valid',
+        payload: { total_limit: 999_999, features: ['premium'] },
+        jwt: 'valid-jwt',
+      });
+      verifyLicense.mockResolvedValue({ total_limit: 50_000, features: [] });
+      await init();
+    });
+
+    it('should ignore the payload written to storage', () => {
+      const s = getStatus();
+      // oxlint-disable-next-line unicorn/numeric-separators-style
+      expect(s.payload.total_limit).toBe(50000);
+      expect(isFeatureEnabled('premium')).toBe(false);
+    });
+  });
+
+  describe('init with a cache that has no JWT', () => {
+    beforeEach(async () => {
+      await store.setCache({ status: 'valid', payload: { total_limit: 999_999 } });
+      verifyLicense.mockResolvedValue(null);
+      await init();
+    });
+
+    it('should fall back to the free plan', () => {
+      const s = getStatus();
+      expect(s.status).toBe('none');
+      expect(s.isFreePlan).toBe(true);
     });
   });
 

@@ -65,11 +65,15 @@ export async function init(store = globalStore) {
 
   const cached = await getCache(store);
   if (cached) {
-    _state.status = cached.status;
-    _state.payload = cached.payload || { ...FREE_PLAN };
-    _state.isFreePlan = cached.status !== 'valid';
-    console.log(`[Dandelion] Quota: ${cached.status} (cached)`);
-    return;
+    // The cache lives in attacker-writable storage, so only trust a payload the JWT proves.
+    const cachedPayload = cached.payload ? await verifyLicense(cached.jwt) : null;
+    if (!cached.payload || cachedPayload) {
+      _state.status = cachedPayload ? 'valid' : 'none';
+      _state.payload = cachedPayload || { ...FREE_PLAN };
+      _state.isFreePlan = !cachedPayload;
+      console.log(`[Dandelion] Quota: ${_state.status} (cached)`);
+      return;
+    }
   }
 
   try {
@@ -122,7 +126,7 @@ export async function init(store = globalStore) {
     _state.status = 'valid';
     _state.payload = payload;
     _state.isFreePlan = false;
-    await setCache({ status: 'valid', payload }, store);
+    await setCache({ status: 'valid', payload, jwt }, store);
     console.log(`[Dandelion] Quota: valid (total_limit=${payload.total_limit})`);
   } catch (error) {
     console.error('[Dandelion] Quota init error:', error);
