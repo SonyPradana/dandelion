@@ -10,6 +10,8 @@ const copies = [
   ['src/view/components/KeywordList.css', `${outDir}/view/components/KeywordList.css`],
   ['src/view/components/KeyValueList.css', `${outDir}/view/components/KeyValueList.css`],
   ['src/view/components/ProfileManager.css', `${outDir}/view/components/ProfileManager.css`],
+  ['src/view/components/ProductivityCards.css', `${outDir}/view/components/ProductivityCards.css`],
+  ['src/view/components/ActivityGrid.css', `${outDir}/view/components/ActivityGrid.css`],
   ['src/view/page/index.html', `${outDir}/view/page/index.html`],
   ['src/view/page/index.css', `${outDir}/view/page/index.css`],
   ['src/view/page/config-editor.html', `${outDir}/view/page/config-editor.html`],
